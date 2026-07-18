@@ -1,55 +1,106 @@
-# Pokédex Application
+# Pokédex
 
-A single-page Angular application for browsing Pokémon and building teams using GraphQL.
+A concise, developer-friendly README for the Pokédex Angular application — a client for browsing Pokémon and building teams with a local GraphQL backend.
 
-## Setup Instructions
+## Key Features
 
-### Prerequisites
-- Node.js (v20+)
-- npm (v11+)
+- Browse and search Pokémon
+- View detailed Pokémon information
+- Build and persist teams (local GraphQL mock server)
+- Reactive state management and component-driven UI
 
-### Installation
+## Tech stack
 
-1. Clone the repository:
-   ```bash
-   git clone <repo-url>
-   cd pokedex
-```
+- Angular (v21+)
+- Apollo / GraphQL (local mock server)
+- RxJS, TypeScript
+- Dev tools: `@angular/cli`, `vitest`, `prettier`
 
-2. Install dependencies:
+## Prerequisites
 
-```
+- Node.js (recommended v20+)
+- npm (project uses `npm@11` but newer npm should work)
+
+## Quickstart — Development
+
+1. Clone the repository and install dependencies:
+
+```bash
+git clone <repo-url>
+cd pokedex
 npm install
 ```
-3. Start the local GraphQL mock server (for teams):
 
-```
+2. Start the local GraphQL mock server (in one terminal):
+
+```bash
 node server.js
+# server listens on http://localhost:4000 by default
 ```
 
-The server will run at `http://localhost:4000`.
-4. In a separate terminal, start the Angular development server:
+3. Start the Angular development server (in another terminal):
 
+```bash
+npm start
+# opens the app at http://localhost:4200
 ```
-ng serve
+
+## Scripts
+
+- `npm start` — run the Angular dev server (`ng serve`)
+- `npm run build` — production build
+- `npm run watch` — build in watch mode (development)
+- `npm test` — run unit tests
+
+These scripts are defined in `package.json`.
+
+## Build & Production
+
+Build the app for production with:
+
+```bash
+npm run build
 ```
 
-Open `http://localhost:4200` in your browser.
+The output will be in the `dist/` folder (Angular default).
 
-## Architecture
+## Testing
 
-The app uses a **custom RxJS store** (BehaviorSubject-based) for both Pokémon and teams, with selectors for filtering, sorting, and pagination. **Angular Signals** manage UI state, computed derived values, and side effects (e.g., persisting selected team to localStorage). All components are standalone, use `OnPush` change detection, and communicate via `input()`/`output()`.
+Run unit tests:
 
-- **Pokémon data**: Fetched from the public PokéAPI GraphQL endpoint (`beta.pokeapi.co`).
-- **Teams data**: Managed via a local Apollo Server (`server.js`) with in-memory storage; mutations use optimistic updates.
+```bash
+npm test
+```
 
-UI states (loading, empty, error, success) are handled consistently across all async views.
+## Project layout (high level)
 
-## What I’d Improve with More Time
+- `src/app/` — application code and feature modules (pokedex, teams, core)
+- `src/main.ts`, `src/index.html` — app entry
+- `server.js` — local GraphQL mock server used by the teams feature
+- `db.js` — simple in-memory DB used by the mock server
+- `common/` — shared components, services, pipes, constants
 
-- Add virtual scrolling for the Pokédex table to improve performance with large lists.
-- Implement drag-and-drop for team building using `@angular/cdk/drag-drop`.
-- Add more unit tests (e.g., for the store selectors and form validators).
-- Enhance error handling with more granular retry strategies (e.g., exponential backoff).
-- Introduce a more robust caching layer (e.g., using a service worker or IndexedDB).
+Explore the `src/app/pokedex` and `src/app/teams` folders for feature-specific components and stores.
+
+## Contributing
+
+- Fork and create a feature branch.
+- Open a PR with a clear description and tests for new behavior.
+
+If you want me to add templates (PR, ISSUE), CI, or code formatting rules, tell me and I'll scaffold them.
+
+## Notes
+
+- Ports used by the project: frontend `4200` (Angular), backend mock server `4000` (GraphQL).
+- No license file is included in the repository; check with the project owner if you plan to reuse the code.
+
+---
+
+If you'd like, I can also:
+
+- Add a demo GIF or screenshots
+- Add CI (GitHub Actions) to run tests and builds
+- Create CONTRIBUTING and ISSUE templates
+
+Tell me which items you want next.
 
