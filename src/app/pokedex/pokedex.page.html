@@ -1,0 +1,125 @@
+<div class="pokedex">
+  <h1>Pokédex</h1>
+
+  <!-- Controls -->
+  <div class="controls">
+    <div class="filters">
+      <input
+        type="text"
+        placeholder="Search Pokémon..."
+        (input)="store.setSearch($any($event.target).value)"
+        aria-label="Search Pokémon"
+      />
+      <select
+        (change)="onTypeFilterChange($event)"
+        title="Filter by type"
+        aria-label="Filter by type"
+      >
+        <option value="">All Types</option>
+        <option *ngFor="let type of allTypes()" [value]="type">{{ type | titlecase }}</option>
+      </select>
+    </div>
+    <div class="pagination-controls">
+      <label>
+        Per page:
+        <select (change)="setPageSize($event)" aria-label="Items per page">
+          <option value="10" [selected]="pageSize() === 10">10</option>
+          <option value="25" [selected]="pageSize() === 25">25</option>
+          <option value="50" [selected]="pageSize() === 50">50</option>
+        </select>
+      </label>
+      <div class="page-nav">
+        <button (click)="goToPage(currentPage() - 1)" [disabled]="currentPage() === 0">Prev</button>
+        <span>Page {{ currentPage() + 1 }} of {{ totalPages() }}</span>
+        <button (click)="goToPage(currentPage() + 1)" [disabled]="currentPage() + 1 >= totalPages()">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <ng-container *ngIf="loading(); else notLoading">
+    <div class="loading">Loading...</div>
+  </ng-container>
+
+  <ng-template #notLoading>
+    <ng-container *ngIf="error(); else listOrEmpty">
+      <div class="error">
+        {{ error() }}
+        <button (click)="retry()">Retry</button>
+      </div>
+    </ng-container>
+  </ng-template>
+
+  <ng-template #listOrEmpty>
+    <ng-container *ngIf="items().length === 0; else showTable">
+      <div class="empty">No Pokémon match your filters.</div>
+    </ng-container>
+  </ng-template>
+
+  <ng-template #showTable>
+    <table class="pokemon-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Sprite</th>
+          <th (click)="sortBy('name')" class="sortable">
+            Name
+            <span *ngIf="sortField() === 'name'">{{ sortDirection() === 'asc' ? '▲' : '▼' }}</span>
+          </th>
+          <th>Types</th>
+          <th (click)="sortBy('hp')" class="sortable">
+            HP
+            <span *ngIf="sortField() === 'hp'">{{ sortDirection() === 'asc' ? '▲' : '▼' }}</span>
+          </th>
+          <th (click)="sortBy('attack')" class="sortable">
+            Attack
+            <span *ngIf="sortField() === 'attack'">{{ sortDirection() === 'asc' ? '▲' : '▼' }}</span>
+          </th>
+          <th (click)="sortBy('defense')" class="sortable">
+            Defense
+            <span *ngIf="sortField() === 'defense'">{{ sortDirection() === 'asc' ? '▲' : '▼' }}</span>
+          </th>
+          <th (click)="sortBy('special-attack')" class="sortable">
+            Sp.Atk
+            <span *ngIf="sortField() === 'special-attack'">{{ sortDirection() === 'asc' ? '▲' : '▼' }}</span>
+          </th>
+          <th (click)="sortBy('special-defense')" class="sortable">
+            Sp.Def
+            <span *ngIf="sortField() === 'special-defense'">{{ sortDirection() === 'asc' ? '▲' : '▼' }}</span>
+          </th>
+          <th (click)="sortBy('speed')" class="sortable">
+            Speed
+            <span *ngIf="sortField() === 'speed'">{{ sortDirection() === 'asc' ? '▲' : '▼' }}</span>
+          </th>
+          <th (click)="sortBy('total')" class="sortable">
+            Total
+            <span *ngIf="sortField() === 'total'">{{ sortDirection() === 'asc' ? '▲' : '▼' }}</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let pokemon of items()" (click)="selectedPokemonId.set(pokemon.id); isDetailOpen.set(true)">
+          <td>{{ pokemon.id }}</td>
+          <td>
+            <img [src]="pokemon.sprite" [alt]="pokemon.name" [title]="pokemon.name | titlecase" width="48" height="48">
+          </td>
+          <td>{{ pokemon.name | titlecase }}</td>
+          <td>
+            <span class="type-badge" *ngFor="let type of pokemon.types" [class]="'type-' + type">{{ type }}</span>
+          </td>
+          <td>{{ pokemon.stats[0]?.baseStat || '-' }}</td>
+          <td>{{ pokemon.stats[1]?.baseStat || '-' }}</td>
+          <td>{{ pokemon.stats[2]?.baseStat || '-' }}</td>
+          <td>{{ pokemon.stats[3]?.baseStat || '-' }}</td>
+          <td>{{ pokemon.stats[4]?.baseStat || '-' }}</td>
+          <td>{{ pokemon.stats[5]?.baseStat || '-' }}</td>
+          <td>{{ getTotal(pokemon.stats) }}</td>
+        </tr>
+      </tbody>
+    </table>
+    <app-pokemon-detail
+      [pokemonId]="selectedPokemonId()"
+      [isOpen]="isDetailOpen()"
+      (close)="isDetailOpen.set(false)"
+    ></app-pokemon-detail>
+  </ng-template>
+</div>

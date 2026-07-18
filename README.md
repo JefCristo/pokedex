@@ -1,59 +1,55 @@
-# Pokedex
+# Pokédex Application
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.19.
+A single-page Angular application for browsing Pokémon and building teams using GraphQL.
 
-## Development server
+## Setup Instructions
 
-To start a local development server, run:
+### Prerequisites
+- Node.js (v20+)
+- npm (v11+)
 
-```bash
+### Installation
+
+1. Clone the repository:
+   ```bash
+   git clone <repo-url>
+   cd pokedex
+```
+
+2. Install dependencies:
+
+```
+npm install
+```
+3. Start the local GraphQL mock server (for teams):
+
+```
+node server.js
+```
+
+The server will run at `http://localhost:4000`.
+4. In a separate terminal, start the Angular development server:
+
+```
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Open `http://localhost:4200` in your browser.
 
-## Code scaffolding
+## Architecture
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+The app uses a **custom RxJS store** (BehaviorSubject-based) for both Pokémon and teams, with selectors for filtering, sorting, and pagination. **Angular Signals** manage UI state, computed derived values, and side effects (e.g., persisting selected team to localStorage). All components are standalone, use `OnPush` change detection, and communicate via `input()`/`output()`.
 
-```bash
-ng generate component component-name
-```
+- **Pokémon data**: Fetched from the public PokéAPI GraphQL endpoint (`beta.pokeapi.co`).
+- **Teams data**: Managed via a local Apollo Server (`server.js`) with in-memory storage; mutations use optimistic updates.
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+UI states (loading, empty, error, success) are handled consistently across all async views.
 
-```bash
-ng generate --help
-```
+## What I’d Improve with More Time
 
-## Building
+- Add virtual scrolling for the Pokédex table to improve performance with large lists.
+- Implement drag-and-drop for team building using `@angular/cdk/drag-drop`.
+- Add more unit tests (e.g., for the store selectors and form validators).
+- Enhance error handling with more granular retry strategies (e.g., exponential backoff).
+- Introduce a more robust caching layer (e.g., using a service worker or IndexedDB).
 
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.

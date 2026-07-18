@@ -1,0 +1,34 @@
+<ng-container *ngIf="isOpen()">
+  <div class="overlay" (click)="onClose()">
+    <div class="panel" (click)="$event.stopPropagation()">
+      <button class="close-btn" (click)="onClose()">×</button>
+
+      <div *ngIf="loading(); else loadedContent" class="loading-state">
+        Loading Pokémon details...
+      </div>
+
+      <ng-template #loadedContent>
+        <div *ngIf="error(); else pokemonContent" class="error-state">
+          {{ error() }}
+        </div>
+      </ng-template>
+
+      <ng-template #pokemonContent>
+        <div *ngIf="pokemon()" class="content">
+          <h2>{{ pokemon().name | titlecase }}</h2>
+          <div class="info">
+            <img [src]="getSprite()" [alt]="pokemon().name" [title]="pokemon().name" width="120" height="120">
+            <div class="stats">
+              <p><strong>Height:</strong> {{ pokemon().height / 10 }}m</p>
+              <p><strong>Weight:</strong> {{ pokemon().weight / 10 }}kg</p>
+              <div class="types">
+                <span class="type-badge" *ngFor="let type of getTypes()" [class]="'type-' + type">{{ type }}</span>
+              </div>
+            </div>
+          </div>
+          <div echarts [options]="chartOptions()" class="chart"></div>
+        </div>
+      </ng-template>
+    </div>
+  </div>
+</ng-container>

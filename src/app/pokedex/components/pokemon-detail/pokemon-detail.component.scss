@@ -1,0 +1,85 @@
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+  display: flex;
+  justify-content: flex-end;
+  animation: fadeIn 0.3s ease;
+}
+
+.panel {
+  background: white;
+  width: 500px;
+  max-width: 90vw;
+  height: 100%;
+  padding: 24px;
+  overflow-y: auto;
+  animation: slideIn 0.3s ease;
+  position: relative;
+}
+
+.close-btn {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  background: none;
+  border: none;
+  font-size: 28px;
+  cursor: pointer;
+  color: #666;
+  &:hover { color: #000; }
+}
+
+.content { margin-top: 20px; }
+h2 { margin-bottom: 16px; }
+.info {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  margin-bottom: 24px;
+}
+.stats { flex: 1; }
+.types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.type-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: white;
+  &.type-grass { background: #78C850; }
+  &.type-poison { background: #A040A0; }
+  &.type-fire { background: #F08030; }
+  &.type-water { background: #6890F0; }
+  &.type-bug { background: #A8B820; }
+  &.type-normal { background: #A8A878; }
+  &.type-electric { background: #F8D030; color: #333; }
+  &.type-ground { background: #E0C068; color: #333; }
+  &.type-fairy { background: #EE99AC; }
+  &.type-fighting { background: #C03028; }
+  &.type-psychic { background: #F85888; }
+  &.type-rock { background: #B8A038; }
+  &.type-ghost { background: #705898; }
+  &.type-ice { background: #98D8D8; color: #333; }
+  &.type-dragon { background: #7038F8; }
+  &.type-dark { background: #705848; }
+  &.type-steel { background: #B8B8D0; color: #333; }
+  &.type-flying { background: #A890F0; }
+}
+.chart {
+  width: 100%;
+  height: 300px;
+}
+.loading-state, .error-state { padding: 40px; text-align: center; }
+.error-state { color: #dc3545; }
+@keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }

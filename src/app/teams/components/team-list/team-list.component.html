@@ -1,0 +1,39 @@
+<div class="team-list">
+  <div class="team-header">
+    <h2>Your Teams</h2>
+    <a class="create-team-btn" routerLink="/teams/new">Create Team</a>
+  </div>
+
+  <ng-container *ngIf="loading(); else loadedTeams">
+    <div class="loading">Loading teams...</div>
+  </ng-container>
+
+  <ng-template #loadedTeams>
+    <ng-container *ngIf="error(); else teamListContent">
+      <div class="error">{{ error() }} <button (click)="teamStore.loadTeams()">Retry</button></div>
+    </ng-container>
+  </ng-template>
+
+  <ng-template #teamListContent>
+    <ng-container *ngIf="teams().length === 0; else teamList">
+      <div class="empty">No teams yet. Create one!</div>
+    </ng-container>
+  </ng-template>
+
+  <ng-template #teamList>
+    <ul>
+      <li
+        *ngFor="let team of teams()"
+        [class.selected]="selectedTeamId() === team.id"
+        (click)="selectTeam(team.id)"
+      >
+        <div class="team-info">
+          <strong>{{ team.name }}</strong>
+          <span>{{ team.pokemonIds.length }} Pokémon</span>
+          <span class="types">{{ getTypeDistribution(team) }}</span>
+        </div>
+        <button (click)="$event.stopPropagation(); deleteTeam(team.id)" class="delete-btn">Delete</button>
+      </li>
+    </ul>
+  </ng-template>
+</div>

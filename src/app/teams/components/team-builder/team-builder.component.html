@@ -1,0 +1,89 @@
+<div class="team-builder">
+  <h2>Create a Team</h2>
+
+  <form [formGroup]="teamForm" (ngSubmit)="onSubmit()">
+    <!-- Team Name -->
+    <div class="form-group">
+      <label for="teamName">Team Name</label>
+      <input
+        id="teamName"
+        type="text"
+        formControlName="name"
+        placeholder="Enter team name (3-30 characters)"
+        aria-label="Team name"
+      />
+
+      <div *ngIf="teamForm.get('name')?.touched && teamForm.get('name')?.errors?.['required']" class="error">
+        Team name is required.
+      </div>
+      <div *ngIf="teamForm.get('name')?.touched && teamForm.get('name')?.errors?.['minlength']" class="error">
+        Team name must be at least 3 characters.
+      </div>
+      <div *ngIf="teamForm.get('name')?.touched && teamForm.get('name')?.errors?.['maxlength']" class="error">
+        Team name cannot exceed 30 characters.
+      </div>
+      <div *ngIf="teamForm.get('name')?.touched && teamForm.get('name')?.errors?.['nameTaken']" class="error">
+        Team name is already taken. Please choose another.
+      </div>
+    </div>
+
+    <!-- Pokémon Picker -->
+    <div class="form-group">
+      <label>Pokémon ({{ selectedPokemonIds.length }}/6)</label>
+      <div class="autocomplete">
+        <input
+          type="text"
+          placeholder="Search Pokémon..."
+          (input)="searchQuery.set($any($event.target).value)"
+          [value]="searchQuery()"
+          aria-label="Search Pokémon"
+        />
+
+        <ng-container *ngIf="searchQuery(); else noSearch">
+          <div *ngIf="pokemonLoading(); else suggestionsList" class="suggestions-loading">
+            Loading Pokémon...
+          </div>
+
+          <ng-template #suggestionsList>
+            <ul class="suggestions">
+              <li *ngFor="let pokemon of filteredPokemon()" (mousedown)="onSuggestionMouseDown($event)" (click)="onSuggestionClick(pokemon.id, $event)">
+                <img [src]="pokemon.sprite" width="24" height="24" alt="{{ pokemon.name }}">
+                {{ pokemon.name | titlecase }}
+              </li>
+            </ul>
+            <div *ngIf="filteredPokemon().length === 0" class="no-results">No Pokémon found</div>
+          </ng-template>
+        </ng-container>
+
+        <ng-template #noSearch></ng-template>
+      </div>
+
+      <div class="selected-chips">
+        <ng-container *ngIf="selectedPokemonIds.length > 0; else noSelectedPokemon">
+          <span class="chip" *ngFor="let id of selectedPokemonIds">
+            <ng-container *ngIf="getPokemonById(id) as pokemon">
+              <img [src]="pokemon.sprite" width="20" height="20" alt="{{ pokemon.name }}">
+              {{ pokemon.name | titlecase }}
+              <button type="button" (click)="removePokemon(id)" aria-label="Remove">×</button>
+            </ng-container>
+          </span>
+        </ng-container>
+        <ng-template #noSelectedPokemon>
+          <span class="empty-hint">Select 1 to 6 Pokémon</span>
+        </ng-template>
+      </div>
+
+      <div *ngIf="teamForm.get('pokemon')?.touched && teamForm.get('pokemon')?.errors?.['minlength']" class="error">
+        Please select at least 1 Pokémon.
+      </div>
+      <div *ngIf="teamForm.get('pokemon')?.errors?.['maxlength']" class="error">
+        You can select at most 6 Pokémon.
+      </div>
+    </div>
+
+    <!-- Submit -->
+    <button type="submit" [disabled]="teamForm.invalid || loading()">
+      {{ loading() ? 'Creating...' : 'Create Team' }}
+    </button>
+  </form>
+</div>
